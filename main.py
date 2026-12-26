@@ -53,7 +53,7 @@ def punctuation_validator(text: str) -> bool:
         return False
 
     elif punctuation_counter == 1:
-        return True
+        return text[-1] in punctuations
 
 
 def white_space_validator(text: str) -> bool:
@@ -95,6 +95,14 @@ def is_ascii(text: str) -> bool:
         return True
 
 
+def only_letters(text: str) -> bool:
+    for char in text:
+        if not char.isalpha() and not char.isspace() and char not in ".?!":
+            return False
+
+    return True
+
+
 def duplicates(text: str) -> bool:
     words = text.split(" ")
     words[-1] = words[-1].strip(words[-1][-1])
@@ -114,7 +122,7 @@ def validation():
     for sentence in sentences:
 
         if (punctuation_validator(sentence) and white_space_validator(sentence) and capital_validator(sentence)
-                and is_ascii(sentence) and duplicates(sentence)):
+                and is_ascii(sentence) and only_letters(sentence) and duplicates(sentence)):
 
             valids.append([sentence, True, space_counter, capital_counter, punctuation_counter])
 

@@ -61,13 +61,18 @@ class Criteria(unittest.TestCase):
     def test_each_line_is_judged_alone(self):
         self.assertEqual(validate("The cat sat!?", "the cat sat.", "cat", "what fun!"), ([False, True, False, True], 2))
 
-    @unittest.expectedFailure  # the mark is counted, but not where it is
     def test_punctuation_must_come_last(self):
         self.check("the cat. sat", False)
 
-    @unittest.expectedFailure  # numbers are skipped instead of refused
     def test_no_numbers(self):
         self.check("the 9 cats sat.", False)
+
+    def test_no_other_characters(self):
+        self.check("watermelon, pineapple, fig.", False)
+
+    def test_example_from_the_task(self):
+        lines = "apple pear!", "plum.", "lemon lime", "pear pear?", "watermelon, pineapple, fig.", "Apple Pear!"
+        self.assertEqual(validate(*lines), ([True] + [False] * 5, 1))
 
 
 if __name__ == "__main__":
