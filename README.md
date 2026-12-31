@@ -4,7 +4,7 @@ This program checks the validity of passphrases in a text file and counts the nu
 
 **Requirements:**
 
-* Python 3
+* Python 3.10 or newer
 
 **How to Use:**
 
