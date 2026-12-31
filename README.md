@@ -12,6 +12,7 @@ This program checks the validity of passphrases in a text file and counts the nu
 2.  **Run the program:** Execute the `validation.py` script in your terminal. 
     * The script will attempt to open the file named "test.txt" by default.
     * If "test.txt" is not found, it will try to open "test.txt.txt".
+    * A file with more than 1,000,000 characters is refused.
     * If neither file is found, the program will prompt you to check the file name and try again.
 3.  **Output:** The program will print the following information:
     * A list containing each line from the file along with:

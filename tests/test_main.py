@@ -11,7 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-MAIN = Path(__file__).resolve().parent.parent / "main.py"
+FOLDER = Path(__file__).resolve().parent.parent
+MAIN = FOLDER / "main.py"
 
 
 def run(*lines: str, name: str = "test.txt") -> str:
@@ -79,6 +80,24 @@ class Criteria(unittest.TestCase):
         self.assertEqual(validate(*lines), ([True] + [False] * 5, 1))
 
 
+class Counters(unittest.TestCase):
+    def test_every_call_counts_from_zero(self) -> None:
+        names = runpy.run_path(str(MAIN), run_name="main")
+        for name, text in (
+            ("punctuation_validator", "hi there!"),
+            ("white_space_validator", "hi there!"),
+            ("capital_validator", "Hi there!"),
+        ):
+            with self.subTest(name=name), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual([names[name](text)[1], names[name](text)[1]], [1, 1])
+
+    def test_so_does_the_earlier_version(self) -> None:
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            check = runpy.run_path(str(FOLDER / "test.py"))["punctuation_validator"]
+        self.assertEqual(output.getvalue(), "True\n")
+        self.assertEqual([check("hi!"), check("hi!"), check("hi!?")], [True, True, False])
+
+
 class Output(unittest.TestCase):
     def test_counts_spaces_capitals_and_punctuation(self) -> None:
         self.assertEqual(results("The Cat sat."), ([("The Cat sat.", False, 2, 2, 1)], 0))
@@ -88,6 +107,12 @@ class Output(unittest.TestCase):
 
     def test_the_file_may_end_in_txt_txt(self) -> None:
         self.assertIn("['what fun!', True, 1, 0, 1]", run("what fun!", name="test.txt.txt"))
+
+    def test_a_file_at_the_maximum_is_read_and_a_longer_one_refused(self) -> None:
+        line = "x" * 999_999 + "."
+        self.assertEqual(validate(line), ([False], 0))
+        with self.assertRaisesRegex(SystemExit, "test.txt has more than 1000000 characters"):
+            run(line + ".")
 
     def test_importing_it_prints_nothing(self) -> None:
         output = io.StringIO()

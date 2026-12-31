@@ -1,19 +1,28 @@
 """Check the passphrases in test.txt, one per line, and count the valid ones."""
 
+from io import StringIO
 from pathlib import Path
 
 FILE_NAME = "test.txt"
 PUNCTUATION = ".?!"
+MAX_SIZE = 1_000_000  # characters, room for some 30,000 passphrases
 
 
 def in_take() -> list[str]:
-    """Return the lines of test.txt, or of test.txt.txt. Without either, say so and return none."""
+    """Return the lines of test.txt, or of test.txt.txt. Without either, say so and return none.
+
+    A file that is longer than the maximum stops the program.
+    """
     for name in (FILE_NAME, FILE_NAME + ".txt"):
         try:
             with Path(name).open(encoding="utf-8") as source:
-                return [line.strip() for line in source]
+                text = source.read(MAX_SIZE + 1)
         except FileNotFoundError:
             continue
+        if len(text) > MAX_SIZE:
+            message = f"{name} has more than {MAX_SIZE} characters"
+            raise SystemExit(message)
+        return [line.strip() for line in StringIO(text)]
 
     print("File not found\nPlease check the file and try again\n")
     return []
