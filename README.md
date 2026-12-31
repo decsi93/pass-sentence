@@ -9,7 +9,7 @@ This program checks the validity of passphrases in a text file and counts the nu
 **How to Use:**
 
 1.  **Create a text file:** Save your passphrases, one per line, in a text file. 
-2.  **Run the program:** In your terminal, go to the folder with that file and run `python3 main.py`. 
+2.  **Run the program:** Put the file next to `main.py`, then run `python3 main.py` in that folder. 
     * The script will attempt to open the file named "test.txt" by default.
     * If "test.txt" is not found, it will try to open "test.txt.txt".
     * If neither file is found, the program will prompt you to check the file name and try again.
