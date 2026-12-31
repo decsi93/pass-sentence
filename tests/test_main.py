@@ -89,6 +89,12 @@ class Output(unittest.TestCase):
     def test_the_file_may_end_in_txt_txt(self) -> None:
         self.assertIn("['what fun!', True, 1, 0, 1]", run("what fun!", name="test.txt.txt"))
 
+    def test_importing_it_prints_nothing(self) -> None:
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            runpy.run_path(str(MAIN), run_name="main")
+        self.assertEqual(output.getvalue(), "")
+
     def test_without_a_file_it_says_so(self) -> None:
         output = run("what fun!", name="other.txt")
         self.assertEqual(output, "File not found\nPlease check the file and try again\n\n([], 0)\n")
