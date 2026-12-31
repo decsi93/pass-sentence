@@ -33,7 +33,7 @@ A valid passphrase must meet the following criteria:
 
 * This program focuses on validating the format of the passphrases, not their meaning.
 * The code uses helper functions to check for specific criteria like punctuation, whitespace, capitalization, and repeated words. 
-* Global variables are used to track counts during validation (space_counter, capital_counter, punctuation_counter). These are reset for each line processed.
+* The first criterion that isn't met ends the check of a line, so its counters cover only what was checked until then.
 
 **Further Development:**
 

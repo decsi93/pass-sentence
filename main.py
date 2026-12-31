@@ -1,144 +1,85 @@
-sentences = [" "]
+"""Check the passphrases in test.txt, one per line, and count the valid ones."""
 
-"""def abcd():
-    f = open("abcd.txt")
-    abc = (f.readlines())
-    i = 0
-    while i != len(abc):
-        abc[i] = abc[i].strip()
-        i += 1
-    return abc
-"""
+from pathlib import Path
+
+FILE_NAME = "test.txt"
+PUNCTUATION = ".?!"
 
 
-def in_take():
-    userinput = "test.txt"  # input("file name: ")
-    source = ""
-    flag = True
-    try:
-        source = open(userinput, encoding="utf-8")
-    except FileNotFoundError:
+def in_take() -> list[str]:
+    """Return the lines of test.txt, or of test.txt.txt. Without either, say so and return none."""
+    for name in (FILE_NAME, FILE_NAME + ".txt"):
         try:
-            userinput += ".txt"
-            source = open(userinput, encoding="utf-8")
+            with Path(name).open(encoding="utf-8") as source:
+                return [line.strip() for line in source]
         except FileNotFoundError:
-            flag = False
-            print("File not found\nPlease check the file and try again\n")
+            continue
 
-    if flag:
-        global sentences
-        sentences.clear()
-        for string in source:
-            text = string.strip()
-            sentences.append(text)
-        return sentences
+    print("File not found\nPlease check the file and try again\n")
+    return []
 
 
-space_counter = 0
-capital_counter = 0
-punctuation_counter = 0
+def punctuation_validator(text: str) -> tuple[bool, int]:
+    """Return whether the text ends with its only punctuation mark, and how many marks it has."""
+    count = sum(char in PUNCTUATION for char in text)
+    return count == 1 and text[-1] in PUNCTUATION, count
 
 
-def punctuation_validator(text: str) -> bool:
-    punctuations = [".", "?", "!"]
-    global punctuation_counter
-
-    for char in text:
-        for punctuation in punctuations:
-
-            if char == punctuation:
-                punctuation_counter += 1
-
-    if punctuation_counter == 0 or punctuation_counter > 1:
-        return False
-
-    elif punctuation_counter == 1:
-        return text[-1] in punctuations
+def white_space_validator(text: str) -> tuple[bool, int]:
+    """Return whether the text has more than one word, and how many spaces it has."""
+    count = sum(char.isspace() for char in text)
+    return count > 0, count
 
 
-def white_space_validator(text: str) -> bool:
-    global space_counter
-
-    for char in text:
-        if char.isspace():
-            space_counter += 1
-
-    if space_counter < 1:
-        return False
-    else:
-        return True
-
-
-def capital_validator(text: str) -> bool:
-    global capital_counter
-
+def capital_validator(text: str) -> tuple[bool, int]:
+    """Return whether the text has no capitals, and how many it has."""
+    count = 0
     for char in text:
         print(char)
-        global capital_counter
-        if not char.isnumeric() and not char.isspace():
-            if char.isupper():
-                capital_counter += 1
+        if char.isupper() and not char.isnumeric():
+            count += 1
 
-    if capital_counter == 0:
-        return True
-    else:
-        return False
-
-
-def is_ascii(text: str) -> bool:
-    try:
-        (text.encode(encoding="utf-8")
-         .decode(encoding="ascii"))
-    except UnicodeDecodeError:
-        return False
-    else:
-        return True
+    return count == 0, count
 
 
 def only_letters(text: str) -> bool:
-    for char in text:
-        if not char.isalpha() and not char.isspace() and char not in ".?!":
-            return False
-
-    return True
+    """Return whether the text holds only letters, spaces and punctuation marks."""
+    return all(char.isalpha() or char.isspace() or char in PUNCTUATION for char in text)
 
 
-def duplicates(text: str) -> bool:
+def no_duplicates(text: str) -> bool:
+    """Return whether every word of the text is a different one."""
     words = text.split(" ")
     words[-1] = words[-1].strip(words[-1][-1])
-
-    if len(words) == len(set(words)):
-        return True
-    else:
-        return False
+    return len(words) == len(set(words))
 
 
-def validation():
-    in_take()
-    valids = []
+def validate(text: str) -> tuple[bool, int, int, int]:
+    """Return whether the text is valid, and its spaces, capitals and punctuation marks.
+
+    The first criterion that isn't met ends the check, so what comes after it is not counted.
+    """
+    spaces = capitals = 0
+    valid, marks = punctuation_validator(text)
+    if valid:
+        valid, spaces = white_space_validator(text)
+    if valid:
+        valid, capitals = capital_validator(text)
+    valid = valid and text.isascii() and only_letters(text) and no_duplicates(text)
+    return valid, spaces, capitals, marks
+
+
+def validation() -> tuple[list[list[str | bool | int]], int]:
+    """Return the verdict on each line of the file, and the number of valid ones."""
+    results: list[list[str | bool | int]] = []
     valid_counter = 0
-    global space_counter, capital_counter, punctuation_counter
+    for sentence in in_take():
+        valid, spaces, capitals, marks = validate(sentence)
+        results.append([sentence, valid, spaces, capitals, marks])
+        valid_counter += valid
 
-    for sentence in sentences:
-
-        if (punctuation_validator(sentence) and white_space_validator(sentence) and capital_validator(sentence)
-                and is_ascii(sentence) and only_letters(sentence) and duplicates(sentence)):
-
-            valids.append([sentence, True, space_counter, capital_counter, punctuation_counter])
-
-            valid_counter += 1
-            space_counter = 0
-            capital_counter = 0
-            punctuation_counter = 0
-
-        else:
-            valids.append([sentence, False, space_counter, capital_counter, punctuation_counter])
-
-            space_counter = 0
-            capital_counter = 0
-            punctuation_counter = 0
-
-    return valids, valid_counter
+    return results, valid_counter
 
 
-print(validation())
+if __name__ == "__main__":
+    print(validation())
