@@ -4,7 +4,7 @@ This program checks the validity of passphrases in a text file and counts the nu
 
 **Requirements:**
 
-* Python 3
+* Python 3.10 or newer
 
 **How to Use:**
 
@@ -12,6 +12,7 @@ This program checks the validity of passphrases in a text file and counts the nu
 2.  **Run the program:** Put the file next to `main.py`, then run `python3 main.py` in that folder. 
     * The script will attempt to open the file named "test.txt" by default.
     * If "test.txt" is not found, it will try to open "test.txt.txt".
+    * A file with more than 1,000,000 characters is refused.
     * If neither file is found, the program will prompt you to check the file name and try again.
 3.  **Output:** The program will print the following information:
     * A list containing each line from the file along with:
@@ -33,7 +34,7 @@ A valid passphrase must meet the following criteria:
 
 * This program focuses on validating the format of the passphrases, not their meaning.
 * The code uses helper functions to check for specific criteria like punctuation, whitespace, capitalization, and repeated words. 
-* Global variables are used to track counts during validation (space_counter, capital_counter, punctuation_counter). These are reset for each line processed.
+* The first criterion that isn't met ends the check of a line, so its counters cover only what was checked until then.
 
 **Further Development:**
 

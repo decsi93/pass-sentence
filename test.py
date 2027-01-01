@@ -1,21 +1,9 @@
-punctuation_counter = 0
+"""An earlier version of the punctuation check in main.py, with an example."""
 
 
-def punctuation_validator(text: str):
-    punctuations = [".", "?", "!"]
-    global punctuation_counter
-
-    for char in text:
-        for punctuation in punctuations:
-            if char == punctuation:
-                punctuation_counter += 1
-                if punctuation_counter >= 2 or punctuation_counter < 1:
-                    return False
-
-    if punctuation_counter == 0:
-        return False
-    elif punctuation_counter == 1:
-        return True
+def punctuation_validator(text: str) -> bool:
+    """Return whether the text has exactly one punctuation mark."""
+    return sum(char in ".?!" for char in text) == 1
 
 
 a = punctuation_validator("hi!")
